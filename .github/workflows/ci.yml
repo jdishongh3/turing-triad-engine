@@ -22,6 +22,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Verify (PYTHONPATH=. python3 turing_triad/engine.py --self-test)
-        run: PYTHONPATH=. python3 turing_triad/engine.py --self-test
+        run: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 turing_triad/engine.py --self-test
+      - name: Verify optimized gate & HTML export smoke test
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 -O turing_triad/engine.py --self-test --export-html "${RUNNER_TEMP:-/tmp}/triad_ci_smoke.html"
+          test -s "${RUNNER_TEMP:-/tmp}/triad_ci_smoke.html"
       - name: Verify (PYTHONPATH=. python3 -m unittest discover -s tests -v)
-        run: PYTHONPATH=. python3 -m unittest discover -s tests -v
+        run: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. python3 -m unittest discover -s tests -v
